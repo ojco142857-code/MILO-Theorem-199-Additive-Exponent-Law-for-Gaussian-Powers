@@ -1,0 +1,240 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,url}
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{164mm}
+\setlength{\oddsidemargin}{-2.4mm}
+\setlength{\topmargin}{-12mm}
+\setlength{\textheight}{244mm}
+\renewcommand{\tablename}{Tabla}
+
+\newtheorem{theorem}{Teorema}
+\newtheorem{proposition}[theorem]{Proposición}
+\newtheorem{lemma}[theorem]{Lema}
+\newtheorem{definition}[theorem]{Definición}
+
+\title{\textbf{Demostración Completa y Autocontenida del Teorema \#199 de MILO}\\[6pt]
+\large Ley Aditiva de Exponentes en Potencias Gaussianas Genéricas (\texttt{gp\_add}), Reducción Periódica Modular y Contraejemplo Matricial}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{Honda, Tolima, 18 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introducción y alcance del resultado}
+
+Este documento presenta la demostración completa, paso a paso y sin omisiones del \textbf{Teorema~\#199 del Índice Maestro de MILO} (\texttt{gp\_add}), originado en el módulo \texttt{FORMAL\_N3/Codigo01\_MILO661\_Bloque1\_Mod7\_Normas\_Barrera.lean} (líneas 46--52), junto con todos sus motores estructurales en el contexto del problema $9/9$ estrictamente positivo ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, ocho sumas mágicas iguales y primitividad) y el análisis del Nivel~3 ($N_3$) para la familia infinita de centros triprimos $L = 5^a \cdot 17 \cdot 661$ ($a \ge 1$).
+
+\begin{theorem}[Enunciado completo del Teorema \#199 de MILO]
+Sea $R$ un anillo conmutativo con unidad. Sobre $G(R) = R \times R$, defínanse:
+\begin{align*}
+\mathrm{gm}((z_1, z_2), (w_1, w_2)) &= (z_1 w_1 - z_2 w_2,\; z_1 w_2 + z_2 w_1), \\
+\mathrm{gc}(z_1, z_2) &= (z_1, -z_2), \qquad \mathrm{gn}(z_1, z_2) = (-z_1, -z_2), \\
+\mathrm{gnorm}(z_1, z_2) &= z_1^2 + z_2^2, \\
+\mathrm{gp}(z, 0) &= (1, 0), \qquad \mathrm{gp}(z, n + 1) = \mathrm{gm}(\mathrm{gp}(z, n), z).
+\end{align*}
+Entonces, para todo $z \in G(R)$ y cualesquiera $a, b \in \mathbb{N}$:
+\[
+\mathrm{gp}(z, a + b) = \mathrm{gm}\bigl(\mathrm{gp}(z, a),\, \mathrm{gp}(z, b)\bigr).
+\]
+\end{theorem}
+
+Junto con este enunciado se demuestran detalladamente los cinco motores estructurales que articulan su aplicación en MILO:
+\begin{enumerate}
+  \item \textbf{Motor 1:} asociatividad, conmutatividad, ley multiplicativa $\mathrm{gp}(z, a b) = \mathrm{gp}(\mathrm{gp}(z, a), b)$, distributividad $\mathrm{gp}(\mathrm{gm}(z, w), n) = \mathrm{gm}(\mathrm{gp}(z, n), \mathrm{gp}(w, n))$ y compatibilidad con la conjugación $\mathrm{gc}(\mathrm{gp}(z, n)) = \mathrm{gp}(\mathrm{gc}(z), n)$.
+  \item \textbf{Motor 2:} multiplicatividad de la norma cuadrática $\mathrm{gnorm}(\mathrm{gm}(z, w)) = \mathrm{gnorm}(z)\,\mathrm{gnorm}(w)$ y ley de potencias $\mathrm{gnorm}(\mathrm{gp}(z, n)) = \mathrm{gnorm}(z)^n$.
+  \item \textbf{Motor 3:} puente de reducción periódica $\mathrm{gp}(z, n) = \mathrm{gp}(z, n \bmod T)$ e instanciación exacta en $G(\mathbb{Z}/7\mathbb{Z})$ (período $4$, semiperíodo $2$) y $G(\mathbb{Z}/191\mathbb{Z})$ (período $16$, semiperíodo $8$) para la fase normalizada de $\pi_5^4$ en $L = 5^a \cdot 17 \cdot 661$.
+  \item \textbf{Motor 4:} necesidad estricta de la hipótesis de conmutatividad de $R$, mediante el contraejemplo explícito $X = \bigl(\begin{smallmatrix}1 & 1\\ 0 & 1\end{smallmatrix}\bigr)$, $Y = \bigl(\begin{smallmatrix}1 & 0\\ 1 & 1\end{smallmatrix}\bigr) \in M_2(\mathbb{Z})$ con $XY \ne YX$ y $(XY)^2 \ne X^2 Y^2$.
+  \item \textbf{Motor 5:} tablas aritméticas exactas de $\pi_5^n = \mathrm{gp}((1, 2), n)$ ($0 \le n \le 8$) y órbitas completas de $h_{5,7}$ y $h_{5,191}$, verificadas en SymPy y Lean~4.
+\end{enumerate}
+
+\paragraph{Delimitación honesta del alcance.}
+Todas las identidades, reducciones periódicas, tablas y el contraejemplo matricial probados en este documento son incondicionales y están certificados en Lean~4.36.0 + Mathlib sin \texttt{sorry}. El cierre global completo de $N_3$, el problema $9/9$ con $\omega(E) \ge 4$, el problema $8/9$ positivo y la existencia de un segundo $7/9$ estrictamente positivo distinto de \texttt{AB1} permanecen abiertos.
+
+\section*{Paso 1. Asociatividad, conmutatividad y elemento neutro en $G(R)$}
+
+Sea $R$ un anillo conmutativo con unidad $1$ y cero $0$. Sean $x = (x_1, x_2)$, $y = (y_1, y_2)$ y $z = (z_1, z_2)$ elementos cualesquiera de $G(R)$.
+
+\paragraph{Neutro bilateral.}
+Para el elemento $e = (1, 0) \in G(R)$:
+\begin{align*}
+\mathrm{gm}(x, (1, 0)) &= (x_1 \cdot 1 - x_2 \cdot 0,\; x_1 \cdot 0 + x_2 \cdot 1) = (x_1, x_2) = x, \\
+\mathrm{gm}((1, 0), x) &= (1 \cdot x_1 - 0 \cdot x_2,\; 1 \cdot x_2 + 0 \cdot x_1) = (x_1, x_2) = x.
+\end{align*}
+
+\paragraph{Conmutatividad (\texttt{gm\_comm}).}
+Usando la conmutatividad de la multiplicación y la adición en $R$:
+\begin{align*}
+\mathrm{gm}(x, y) &= (x_1 y_1 - x_2 y_2,\; x_1 y_2 + x_2 y_1) \\
+&= (y_1 x_1 - y_2 x_2,\; y_1 x_2 + y_2 x_1) = \mathrm{gm}(y, x).
+\end{align*}
+
+\paragraph{Asociatividad (\texttt{gm\_assoc}).}
+Calculamos componente por componente ambos lados de $\mathrm{gm}(\mathrm{gm}(x, y), z) = \mathrm{gm}(x, \mathrm{gm}(y, z))$:
+\begin{align*}
+\bigl[\mathrm{gm}(\mathrm{gm}(x, y), z)\bigr]_1 &= (x_1 y_1 - x_2 y_2) z_1 - (x_1 y_2 + x_2 y_1) z_2 \\
+&= x_1 y_1 z_1 - x_2 y_2 z_1 - x_1 y_2 z_2 - x_2 y_1 z_2 \\
+&= x_1(y_1 z_1 - y_2 z_2) - x_2(y_1 z_2 + y_2 z_1) = \bigl[\mathrm{gm}(x, \mathrm{gm}(y, z))\bigr]_1,
+\end{align*}
+y para la segunda componente:
+\begin{align*}
+\bigl[\mathrm{gm}(\mathrm{gm}(x, y), z)\bigr]_2 &= (x_1 y_1 - x_2 y_2) z_2 + (x_1 y_2 + x_2 y_1) z_1 \\
+&= x_1 y_1 z_2 - x_2 y_2 z_2 + x_1 y_2 z_1 + x_2 y_1 z_1 \\
+&= x_1(y_1 z_2 + y_2 z_1) + x_2(y_1 z_1 - y_2 z_2) = \bigl[\mathrm{gm}(x, \mathrm{gm}(y, z))\bigr]_2.
+\end{align*}
+Por extensionalidad de pares ordenados (\texttt{Prod.ext}), $\mathrm{gm}(\mathrm{gm}(x, y), z) = \mathrm{gm}(x, \mathrm{gm}(y, z))$.
+
+\section*{Paso 2. Demostración del Teorema \#199 (\texttt{gp\_add})}
+
+Fijamos $z \in G(R)$ y $a \in \mathbb{N}$, y demostramos $\mathrm{gp}(z, a + b) = \mathrm{gm}(\mathrm{gp}(z, a), \mathrm{gp}(z, b))$ por inducción matemática sobre $b \in \mathbb{N}$:
+\begin{itemize}
+  \item \textbf{Caso base ($b = 0$):} Como $a + 0 = a$ y $\mathrm{gp}(z, 0) = (1, 0)$, el lado izquierdo es $\mathrm{gp}(z, a)$ y el lado derecho es $\mathrm{gm}(\mathrm{gp}(z, a), (1, 0)) = \mathrm{gp}(z, a)$ por el Paso~1.
+  \item \textbf{Paso inductivo ($b \mapsto b + 1$):} Asumimos como hipótesis de inducción que $\mathrm{gp}(z, a + b) = \mathrm{gm}(\mathrm{gp}(z, a), \mathrm{gp}(z, b))$. Por definición aritmética $a + (b + 1) = (a + b) + 1$ y por la definición recursiva de $\mathrm{gp}$:
+  \begin{align*}
+  \mathrm{gp}(z, a + (b + 1)) &= \mathrm{gm}\bigl(\mathrm{gp}(z, a + b),\, z\bigr) \\
+  &= \mathrm{gm}\bigl(\mathrm{gm}(\mathrm{gp}(z, a), \mathrm{gp}(z, b)),\, z\bigr) && \text{(hipótesis de inducción)} \\
+  &= \mathrm{gm}\bigl(\mathrm{gp}(z, a),\, \mathrm{gm}(\mathrm{gp}(z, b), z)\bigr) && \text{(asociatividad, Paso 1)} \\
+  &= \mathrm{gm}\bigl(\mathrm{gp}(z, a),\, \mathrm{gp}(z, b + 1)\bigr). && \text{(definición de $\mathrm{gp}$)}
+  \end{align*}
+\end{itemize}
+Esto completa la demostración de \texttt{gp\_add}.
+
+\section*{Paso 3. Motor 1 — Ley multiplicativa, distributividad y conjugación}
+
+\paragraph{Ley multiplicativa de exponentes (\texttt{gp\_mul}).}
+Demostramos $\mathrm{gp}(z, a \cdot b) = \mathrm{gp}(\mathrm{gp}(z, a), b)$ por inducción sobre $b$:
+\begin{itemize}
+  \item Para $b = 0$: $\mathrm{gp}(z, a \cdot 0) = \mathrm{gp}(z, 0) = (1, 0) = \mathrm{gp}(\mathrm{gp}(z, a), 0)$.
+  \item Para $b + 1$: usando $a(b + 1) = a b + a$, el Teorema~\#199 (\texttt{gp\_add}) y la hipótesis inductiva:
+  \[
+  \mathrm{gp}(z, a(b + 1)) = \mathrm{gp}(z, a b + a) = \mathrm{gm}\bigl(\mathrm{gp}(z, a b),\, \mathrm{gp}(z, a)\bigr) = \mathrm{gm}\bigl(\mathrm{gp}(\mathrm{gp}(z, a), b),\, \mathrm{gp}(z, a)\bigr) = \mathrm{gp}(\mathrm{gp}(z, a), b + 1).
+  \]
+\end{itemize}
+
+\paragraph{Distributividad de potencias sobre el producto (\texttt{gp\_gm\_distrib}).}
+Demostramos $\mathrm{gp}(\mathrm{gm}(z, w), n) = \mathrm{gm}(\mathrm{gp}(z, n), \mathrm{gp}(w, n))$ por inducción sobre $n$:
+\begin{itemize}
+  \item Para $n = 0$: $(1, 0) = \mathrm{gm}((1, 0), (1, 0))$.
+  \item Para $n + 1$: por hipótesis inductiva y reordenamiento usando asociatividad y conmutatividad de $\mathrm{gm}$ (Paso~1):
+  \begin{align*}
+  \mathrm{gp}(\mathrm{gm}(z, w), n + 1) &= \mathrm{gm}\bigl(\mathrm{gm}(\mathrm{gp}(z, n), \mathrm{gp}(w, n)),\, \mathrm{gm}(z, w)\bigr) \\
+  &= \mathrm{gm}\bigl(\mathrm{gm}(\mathrm{gp}(z, n), z),\, \mathrm{gm}(\mathrm{gp}(w, n), w)\bigr) = \mathrm{gm}\bigl(\mathrm{gp}(z, n + 1),\, \mathrm{gp}(w, n + 1)\bigr).
+  \end{align*}
+\end{itemize}
+
+\paragraph{Compatibilidad de la conjugación (\texttt{gc\_gm} y \texttt{gc\_gp}).}
+Para $z = (z_1, z_2)$ y $w = (w_1, w_2)$:
+\begin{align*}
+\mathrm{gc}(\mathrm{gm}(z, w)) &= (z_1 w_1 - z_2 w_2,\; -(z_1 w_2 + z_2 w_1)) \\
+&= (z_1 w_1 - (-z_2)(-w_2),\; z_1(-w_2) + (-z_2) w_1) = \mathrm{gm}(\mathrm{gc}(z), \mathrm{gc}(w)).
+\end{align*}
+Por inducción sobre $n$: $\mathrm{gc}(\mathrm{gp}(z, 0)) = (1, -0) = (1, 0) = \mathrm{gp}(\mathrm{gc}(z), 0)$, y en el paso $n + 1$:
+\[
+\mathrm{gc}(\mathrm{gp}(z, n + 1)) = \mathrm{gc}(\mathrm{gm}(\mathrm{gp}(z, n), z)) = \mathrm{gm}(\mathrm{gc}(\mathrm{gp}(z, n)), \mathrm{gc}(z)) = \mathrm{gm}(\mathrm{gp}(\mathrm{gc}(z), n), \mathrm{gc}(z)) = \mathrm{gp}(\mathrm{gc}(z), n + 1).
+\]
+
+\section*{Paso 4. Motor 2 — Norma cuadrática multiplicativa y potencias}
+
+Para $z = (z_1, z_2)$ y $w = (w_1, w_2)$ en $G(R)$:
+\begin{align*}
+\mathrm{gnorm}(\mathrm{gm}(z, w)) &= (z_1 w_1 - z_2 w_2)^2 + (z_1 w_2 + z_2 w_1)^2 \\
+&= z_1^2 w_1^2 - 2 z_1 w_1 z_2 w_2 + z_2^2 w_2^2 + z_1^2 w_2^2 + 2 z_1 w_2 z_2 w_1 + z_2^2 w_1^2 \\
+&= z_1^2(w_1^2 + w_2^2) + z_2^2(w_1^2 + w_2^2) = (z_1^2 + z_2^2)(w_1^2 + w_2^2) = \mathrm{gnorm}(z)\,\mathrm{gnorm}(w).
+\end{align*}
+Esta cancelación exacta del término cruzado $-2 z_1 w_1 z_2 w_2 + 2 z_1 w_2 z_2 w_1 = 0$ depende de la conmutatividad de $R$. Por inducción sobre $n \in \mathbb{N}$:
+\begin{itemize}
+  \item $n = 0$: $\mathrm{gnorm}((1, 0)) = 1^2 + 0^2 = 1 = \mathrm{gnorm}(z)^0$.
+  \item $n + 1$: $\mathrm{gnorm}(\mathrm{gp}(z, n + 1)) = \mathrm{gnorm}(\mathrm{gm}(\mathrm{gp}(z, n), z)) = \mathrm{gnorm}(\mathrm{gp}(z, n))\,\mathrm{gnorm}(z) = \mathrm{gnorm}(z)^n\,\mathrm{gnorm}(z) = \mathrm{gnorm}(z)^{n+1}$.
+\end{itemize}
+En particular, sobre $R = \mathbb{Z}$ con $\pi_5 = (1, 2)$, $\mathrm{gnorm}(\pi_5) = 1^2 + 2^2 = 5$, luego $\mathrm{gnorm}(\mathrm{gp}(\pi_5, n)) = 5^n$ para todo $n \in \mathbb{N}$.
+
+\section*{Paso 5. Motor 3 — Reducción periódica modular y órbitas exactas en $G(\mathbb{Z}/7\mathbb{Z})$ y $G(\mathbb{Z}/191\mathbb{Z})$}
+
+Supongamos que $\mathrm{gp}(z, T) = (1, 0)$ para algún $T \in \mathbb{N}$. Probamos primero $\mathrm{gp}(z, T \cdot k) = (1, 0)$ por inducción sobre $k$: para $k = 0$ es inmediato, y para $k + 1$, aplicando \texttt{gp\_add}:
+\[
+\mathrm{gp}(z, T(k + 1)) = \mathrm{gp}(z, T k + T) = \mathrm{gm}(\mathrm{gp}(z, T k), \mathrm{gp}(z, T)) = \mathrm{gm}((1, 0), (1, 0)) = (1, 0).
+\]
+Ahora, para todo $n \in \mathbb{N}$, la división euclidiana $n = (n \bmod T) + T \cdot (n / T)$ y una nueva aplicación de \texttt{gp\_add} entregan:
+\[
+\mathrm{gp}(z, n) = \mathrm{gp}\bigl(z, (n \bmod T) + T \cdot (n / T)\bigr) = \mathrm{gm}\bigl(\mathrm{gp}(z, n \bmod T),\, \mathrm{gp}(z, T \cdot (n / T))\bigr) = \mathrm{gp}(z, n \bmod T).
+\]
+Si además $T = 2 S$ con $\mathrm{gp}(z, S) = (-1, 0)$, entonces para cada $n \in \mathbb{N}$ se cumple $n \bmod 2S = n \bmod S$ o $n \bmod 2S = (n \bmod S) + S$. En el segundo caso, \texttt{gp\_add} da
+\[
+\mathrm{gp}(z, n) = \mathrm{gm}\bigl(\mathrm{gp}(z, n \bmod S),\, (-1, 0)\bigr) = \mathrm{gn}\bigl(\mathrm{gp}(z, n \bmod S)\bigr).
+\]
+
+\paragraph{Instanciación en $G(\mathbb{Z}/7\mathbb{Z})$.}
+En $\mathbb{Z}/7\mathbb{Z}$, $\mathrm{gp}((1, 2), 4) = (-7, -24) \equiv (0, 4) \pmod 7$. Como $25 \equiv 4 \pmod 7$, la fase normalizada $h_{5,7} = (0, 1)$ cumple $\mathrm{gm}((0, 1), (4, 0)) = (0, 4) = \mathrm{gp}((1, 2), 4)$. Su órbita completa es:
+\[
+k = 0 : (1, 0), \qquad k = 1 : (0, 1), \qquad k = 2 : (6, 0) = (-1, 0), \qquad k = 3 : (0, 6), \qquad k = 4 : (1, 0).
+\]
+Por tanto $T = 4$, $S = 2$, y para todo $a \in \mathbb{N}$, $\mathrm{gp}(h_{5,7}, a) = \mathrm{gp}(h_{5,7}, a \bmod 4) \in \{\pm \mathrm{gp}(h_{5,7}, a \bmod 2)\}$.
+
+\paragraph{Instanciación en $G(\mathbb{Z}/191\mathbb{Z})$.}
+En $\mathbb{Z}/191\mathbb{Z}$, $\mathrm{gp}((1, 2), 4) = (-7, -24) \equiv (184, 167) \pmod{191}$. La fase normalizada $h_{5,191} = (15, 106)$ verifica $15 \cdot 25 = 375 \equiv 184 \pmod{191}$ y $106 \cdot 25 = 2650 = 13 \cdot 191 + 167 \equiv 167 \pmod{191}$, es decir, $\mathrm{gm}(h_{5,191}, (25, 0)) = \mathrm{gp}((1, 2), 4)$. La Tabla~\ref{tab:orb191} presenta la órbita completa de período $16$ y semiperíodo $8$ ($\mathrm{gp}(h_{5,191}, 8) = (190, 0) = (-1, 0)$), verificada tanto en SymPy como en Lean~4.
+
+\begin{table}[ht]
+\centering
+\caption{Órbita completa de $h_{5,191} = (15, 106)$ en $G(\mathbb{Z}/191\mathbb{Z})$ (semiperíodo $8$, período $16$).}
+\label{tab:orb191}
+\small
+\begin{tabular}{r c c | r c c}
+\hline
+$k$ & $\mathrm{gp}(h_{5,191}, k)$ & Relación & $k$ & $\mathrm{gp}(h_{5,191}, k)$ & Relación \\
+\hline
+0 & $(1, 0)$ & $1$ & 8 & $(190, 0)$ & $-\mathrm{gp}(h_{5,191}, 0)$ \\
+1 & $(15, 106)$ & $h_{5,191}$ & 9 & $(176, 85)$ & $-\mathrm{gp}(h_{5,191}, 1)$ \\
+2 & $(67, 124)$ & $h_{5,191}^2$ & 10 & $(124, 67)$ & $-\mathrm{gp}(h_{5,191}, 2)$ \\
+3 & $(85, 176)$ & $h_{5,191}^3$ & 11 & $(106, 15)$ & $-\mathrm{gp}(h_{5,191}, 3)$ \\
+4 & $(0, 190)$ & $(0, -1)$ & 12 & $(0, 1)$ & $-\mathrm{gp}(h_{5,191}, 4)$ \\
+5 & $(106, 176)$ & $h_{5,191}^5$ & 13 & $(85, 15)$ & $-\mathrm{gp}(h_{5,191}, 5)$ \\
+6 & $(124, 124)$ & $h_{5,191}^6$ & 14 & $(67, 67)$ & $-\mathrm{gp}(h_{5,191}, 6)$ \\
+7 & $(176, 106)$ & $h_{5,191}^7$ & 15 & $(15, 85)$ & $-\mathrm{gp}(h_{5,191}, 7)$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\section*{Paso 6. Motor 4 — Necesidad de la conmutatividad (contraejemplo en $M_2(\mathbb{Z})$)}
+
+Para mostrar que la hipótesis \texttt{[CommRing R]} es estrictamente necesaria para el paquete algebraico asociado a $G(R)$ (conmutatividad de $\mathrm{gm}$ y distributividad $\mathrm{gp}(\mathrm{gm}(z, w), n) = \mathrm{gm}(\mathrm{gp}(z, n), \mathrm{gp}(w, n))$), consideramos el anillo no conmutativo $R = M_2(\mathbb{Z})$ y las matrices
+\[
+X = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}, \qquad Y = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}.
+\]
+El cálculo exacto de los productos y cuadrados entrega:
+\[
+X Y = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}, \quad Y X = \begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix}, \quad X^2 = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix}, \quad Y^2 = \begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix},
+\]
+de donde
+\[
+(X Y)^2 = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}\begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix} = \begin{pmatrix} 5 & 3 \\ 3 & 2 \end{pmatrix} \ne \begin{pmatrix} 5 & 2 \\ 2 & 1 \end{pmatrix} = \begin{pmatrix} 1 & 2 \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 2 & 1 \end{pmatrix} = X^2 Y^2.
+\]
+En particular, la entrada $(0, 1)$ de $(X Y)^2$ es $3$, mientras que la de $X^2 Y^2$ es $2 \ne 3$. En consecuencia, si se embeben $X, Y$ como $Z = (X, 0)$ y $W = (Y, 0)$ en $G(M_2(\mathbb{Z}))$, fallan tanto $\mathrm{gm}(Z, W) = \mathrm{gm}(W, Z)$ como $\mathrm{gp}(\mathrm{gm}(Z, W), 2) = \mathrm{gm}(\mathrm{gp}(Z, 2), \mathrm{gp}(W, 2))$.
+
+\section*{Paso 7. Motor 5 — Testigos aritméticos exactos sobre $\pi_5 = (1, 2)$}
+
+Sobre $R = \mathbb{Z}$ y $\pi_5 = (1, 2)$, calculamos directamente las potencias recursivas $\mathrm{gp}(\pi_5, n)$ y verificamos la ley aditiva \texttt{gp\_add} en ejemplos concretos:
+\begin{align*}
+\mathrm{gp}(\pi_5, 2) &= (-3, 4), \qquad \mathrm{gp}(\pi_5, 3) = (-11, -2), \qquad \mathrm{gp}(\pi_5, 4) = (-7, -24), \\
+\mathrm{gp}(\pi_5, 5) &= \mathrm{gm}((-3, 4), (-11, -2)) = (33 + 8,\; 6 - 44) = (41, -38), \\
+\mathrm{gp}(\pi_5, 7) &= \mathrm{gm}((-11, -2), (-7, -24)) = (77 - 48,\; 264 + 14) = (29, 278), \\
+\mathrm{gp}(\pi_5, 8) &= \mathrm{gm}((-7, -24), (-7, -24)) = (49 - 576,\; 168 + 168) = (-527, 336).
+\end{align*}
+Asimismo, $\mathrm{gnorm}(\mathrm{gp}(\pi_5, 4)) = (-7)^2 + (-24)^2 = 49 + 576 = 625 = 5^4$ y $\mathrm{gnorm}(\mathrm{gp}(\pi_5, 8)) = (-527)^2 + 336^2 = 277\,729 + 112\,896 = 390\,625 = 5^8$.
+
+\section*{Paso 8. Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete formal del Teorema~\#199 consta de dos módulos compilados en serie bajo Lean~4.36.0 + Mathlib (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}, \texttt{EXIT\_CODE = 0}, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide}, \texttt{LEAN\_ACTIVOS: 0}):
+\begin{itemize}
+  \item \texttt{Teorema199LeyAditivaGaussiana.lean}: extracto puro del Teorema~\#199 (\texttt{gm\_assoc} y \texttt{gp\_add}), ambos dependientes únicamente de \texttt{[propext, Quot.sound]}.
+  \item \texttt{Teorema199LeyAditivaGaussianaVerificado.lean}: certifica \texttt{gp\_add}, \texttt{gp\_mul}, \texttt{gp\_gm\_distrib}, \texttt{gc\_gp}, \texttt{gnorm\_gp}, \texttt{gp\_mod\_period}, \texttt{normalizacion\_y\_periodos\_5\_17\_661}, \texttt{reduccion\_periodica\_fases\_5}, \texttt{reduccion\_signo\_fases\_5}, \texttt{necesidad\_conmutatividad\_matricial}, \texttt{testigos\_aritmeticos\_pi5} y \texttt{teorema\_199\_maestro}, todos verificados con \texttt{\#print axioms} exclusivamente sobre axiomas estándar (\texttt{[propext]}, \texttt{[propext, Quot.sound]} o \texttt{[propext, Classical.choice, Quot.sound]}).
+\end{itemize}
+
+\paragraph{Cierre honesto de alcance.}
+Esta demostración cierra incondicionalmente la ley aditiva de exponentes en $G(R)$ y los cinco motores estructurales que sustentan la reducción periódica modular de la familia triprima $L = 5^a \cdot 17 \cdot 661$. No cierra por sí sola el Nivel~3 global ($N_3$) ni el problema general $9/9$ estrictamente positivo ($\omega(E) \ge 4$).
+
+\end{document}

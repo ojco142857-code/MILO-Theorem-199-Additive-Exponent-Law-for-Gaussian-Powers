@@ -1,0 +1,226 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,url}
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{164mm}
+\setlength{\oddsidemargin}{-2.4mm}
+\setlength{\topmargin}{-12mm}
+\setlength{\textheight}{244mm}
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\refname}{Referencias}
+\renewcommand{\tablename}{Tabla}
+
+\newtheorem{theorem}{Teorema}
+\newtheorem{proposition}[theorem]{Proposición}
+\newtheorem{lemma}[theorem]{Lema}
+\newtheorem{corollary}[theorem]{Corolario}
+\newtheorem{definition}[theorem]{Definición}
+\newtheorem{remark}[theorem]{Observación}
+\newenvironment{proof}[1][Demostración]{\par\noindent\textbf{#1.}\ }{\hfill$\square$\par\medskip}
+
+\title{\textbf{Ley Aditiva de Exponentes en Potencias Gaussianas Genéricas y Reducción Periódica Modular en Familias Triprimas $N_3$}\\[6pt]
+\large Teorema \#199 del Índice Maestro de MILO (\texttt{gp\_add})}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{Honda, Tolima, 18 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Se establece y certifica formalmente en Lean~4.36.0 + Mathlib el \textbf{Teorema \#199 del Índice Maestro de MILO} (\texttt{gp\_add}), que demuestra la ley aditiva de exponentes $\mathrm{gp}(z, a + b) = \mathrm{gm}(\mathrm{gp}(z, a), \mathrm{gp}(z, b))$ para el producto gaussiano genérico $\mathrm{gm}((z_1, z_2), (w_1, w_2)) = (z_1 w_1 - z_2 w_2,\, z_1 w_2 + z_2 w_1)$ definido sobre cualquier anillo conmutativo $R$. Junto con el teorema principal se formalizan cinco motores estructurales: (i)~las leyes derivadas de potencia iterada, distributividad y conjugación en $G(R)$; (ii)~la multiplicatividad de la norma cuadrática $\mathrm{gnorm}(\mathrm{gp}(z, n)) = \mathrm{gnorm}(z)^n$; (iii)~el puente de reducción periódica modular $\mathrm{gp}(z, n) = \mathrm{gp}(z, n \bmod T)$ instanciado en $G(\mathbb{Z}/7\mathbb{Z})$ (período $4$, semiperíodo $2$) y $G(\mathbb{Z}/191\mathbb{Z})$ (período $16$, semiperíodo $8$) para la familia infinita de centros triprimos $L = 5^a \cdot 17 \cdot 661$ ($a \ge 1$) del Nivel~3 ($N_3$); (iv)~la necesidad estricta de la conmutatividad de $R$ mediante un contraejemplo explícito en $M_2(\mathbb{Z})$; y (v)~testigos aritméticos exactos verificados en SymPy y Lean~4 sobre $\pi_5 = (1, 2)$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrados mágicos $3 \times 3$ de cuadrados perfectos, Nivel~3 ($N_3$), aritmética gaussiana sobre anillos conmutativos, ley aditiva de exponentes, reducción periódica modular, verificación formal en Lean~4.
+
+\section{Introducción y alcance del resultado}
+
+El proyecto \textbf{MILO} investiga el problema $9/9$ estrictamente positivo de cuadrados mágicos $3 \times 3$ cuyas nueve entradas son cuadrados perfectos positivos distintos $+z^2 > 0$ ($z \in \mathbb{Z}_{>0}$), primitivos y con las ocho sumas mágicas iguales (tres filas, tres columnas y dos diagonales). Si el centro del cuadrado mágico es $E^2$, las cuatro parejas periféricas satisfacen $x_k^2 + y_k^2 = 2 E^2$ ($k = 1, 2, 3, 4$), lo que reduce el problema a la aritmética de representaciones como suma de dos cuadrados en el anillo de enteros gaussianos $\mathbb{Z}[i]$ y sus cocientes modulares $(\mathbb{Z}/m\mathbb{Z})[i]$.
+
+Dentro de la estratificación por número de factores primos distintos $\omega(E)$ del centro $E$, MILO ha cerrado incondicionalmente los Niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$), y concentra su estudio estructural en el Nivel~3 ($N_3$, centros triprimos $E = p^e q^f r^g$). En particular, en el \texttt{Código \#1} de \texttt{FORMAL\_N3} (módulo \texttt{Codigo01\_MILO661\_Bloque1\_Mod7\_Normas\_Barrera.lean}), se analiza la familia infinita de centros $L = 5^a \cdot 17 \cdot 661$ ($a \ge 1$). Para colapsar el parámetro infinito $a \in \mathbb{N}$ a un conjunto finito de clases de residuos módulo $7$ y módulo $191$ sin recurrir a barridos finitos ni hipótesis no justificadas, es indispensable disponer de una aritmética gaussiana polimórfica sobre cualquier anillo conmutativo $R$ cuya potenciación satisfaga la ley de homomorfismo aditivo-multiplicativo.
+
+\begin{theorem}[Teorema \#199 de MILO — \texttt{gp\_add}]
+Sea $R$ un anillo conmutativo con unidad, sea $G(R) = R \times R$ dotado del producto gaussiano
+\[
+\mathrm{gm}((z_1, z_2), (w_1, w_2)) = (z_1 w_1 - z_2 w_2,\; z_1 w_2 + z_2 w_1),
+\]
+y defínase recursivamente $\mathrm{gp}(z, 0) = (1, 0)$ y $\mathrm{gp}(z, n + 1) = \mathrm{gm}(\mathrm{gp}(z, n), z)$ para todo $z \in G(R)$ y $n \in \mathbb{N}$. Entonces, para todo $z \in G(R)$ y cualesquiera $a, b \in \mathbb{N}$, se cumple:
+\[
+\mathrm{gp}(z, a + b) = \mathrm{gm}\bigl(\mathrm{gp}(z, a),\, \mathrm{gp}(z, b)\bigr).
+\]
+\end{theorem}
+
+\paragraph{Delimitación honesta del alcance.}
+El Teorema~\#199 y los cinco motores certificados en este paquete demuestran de manera incondicional la ley aditiva de exponentes en $G(R)$, la ley multiplicativa $\mathrm{gp}(z, a b) = \mathrm{gp}(\mathrm{gp}(z, a), b)$, la multiplicatividad de la norma cuadrática $\mathrm{gnorm}(\mathrm{gp}(z, n)) = \mathrm{gnorm}(z)^n$, la reducción periódica exacta de las fases de $\pi_5^4$ en $G(\mathbb{Z}/7\mathbb{Z})$ (período $4$) y $G(\mathbb{Z}/191\mathbb{Z})$ (período $16$), y la necesidad estricta de la conmutatividad de $R$. Este resultado constituye la piedra angular algebraica del Bloque~1 de la familia $L = 5^a \cdot 17 \cdot 661$, pero no cierra por sí solo el Nivel~3 global ($N_3$) ni el problema general $9/9$ estrictamente positivo con $\omega(E) \ge 4$, ni produce un testigo $9/9$, $8/9$ o un segundo $7/9$ distinto de \texttt{AB1}, los cuales permanecen abiertos.
+
+\section{Estructura algebraica de $G(R)$ y derivación de \texttt{gp\_add}}
+
+Sobre un anillo conmutativo $R$, el par ordenado $(z_1, z_2) \in G(R)$ modela el elemento $z_1 + z_2 i$ del anillo cociente $R[X]/(X^2 + 1)$, sin requerir construcciones de ideales ni cocientes que dificulten el cálculo efectivo en anillos finitos $\mathbb{Z}/m\mathbb{Z}$. Las dos propiedades estructurales inmediatas del producto $\mathrm{gm}$ son su asociatividad y conmutatividad:
+
+\begin{lemma}[Asociatividad y conmutatividad de $\mathrm{gm}$]
+Para todo $x, y, z \in G(R)$ sobre un anillo conmutativo $R$:
+\[
+\mathrm{gm}(\mathrm{gm}(x, y), z) = \mathrm{gm}(x, \mathrm{gm}(y, z)), \qquad \mathrm{gm}(x, y) = \mathrm{gm}(y, x).
+\]
+\end{lemma}
+
+\begin{proof}
+Al expandir la primera componente de $\mathrm{gm}(\mathrm{gm}(x, y), z)$ se obtiene
+\[
+(x_1 y_1 - x_2 y_2) z_1 - (x_1 y_2 + x_2 y_1) z_2 = x_1(y_1 z_1 - y_2 z_2) - x_2(y_1 z_2 + y_2 z_1),
+\]
+que coincide exactamente con la primera componente de $\mathrm{gm}(x, \mathrm{gm}(y, z))$ gracias a la distributividad, asociatividad y conmutatividad de $R$. De modo análogo, la segunda componente coincide con
+\[
+(x_1 y_1 - x_2 y_2) z_2 + (x_1 y_2 + x_2 y_1) z_1 = x_1(y_1 z_2 + y_2 z_1) + x_2(y_1 z_1 - y_2 z_2).
+\]
+La conmutatividad $\mathrm{gm}(x, y) = \mathrm{gm}(y, x)$ se deduce directamente de $x_1 y_1 - x_2 y_2 = y_1 x_1 - y_2 x_2$ y $x_1 y_2 + x_2 y_1 = y_1 x_2 + y_2 x_1$.
+\end{proof}
+
+\begin{proof}[Demostración del Teorema~\#199 (\texttt{gp\_add})]
+Fijados $z \in G(R)$ y $a \in \mathbb{N}$, procedemos por inducción sobre $b \in \mathbb{N}$:
+\begin{enumerate}
+  \item \textbf{Base ($b = 0$):} $\mathrm{gp}(z, a + 0) = \mathrm{gp}(z, a)$. Por otro lado, $\mathrm{gm}(\mathrm{gp}(z, a), \mathrm{gp}(z, 0)) = \mathrm{gm}(\mathrm{gp}(z, a), (1, 0)) = (\mathrm{gp}(z, a)_1 \cdot 1 - \mathrm{gp}(z, a)_2 \cdot 0,\, \mathrm{gp}(z, a)_1 \cdot 0 + \mathrm{gp}(z, a)_2 \cdot 1) = \mathrm{gp}(z, a)$.
+  \item \textbf{Paso inductivo ($b \mapsto b + 1$):} Suponiendo $\mathrm{gp}(z, a + b) = \mathrm{gm}(\mathrm{gp}(z, a), \mathrm{gp}(z, b))$, se tiene por definición recursiva de $\mathrm{gp}$ y asociatividad de $\mathrm{gm}$:
+  \begin{align*}
+  \mathrm{gp}(z, a + (b + 1)) &= \mathrm{gp}(z, (a + b) + 1) = \mathrm{gm}(\mathrm{gp}(z, a + b), z) \\
+  &= \mathrm{gm}\bigl(\mathrm{gm}(\mathrm{gp}(z, a), \mathrm{gp}(z, b)),\, z\bigr) \\
+  &= \mathrm{gm}\bigl(\mathrm{gp}(z, a),\, \mathrm{gm}(\mathrm{gp}(z, b), z)\bigr) = \mathrm{gm}\bigl(\mathrm{gp}(z, a),\, \mathrm{gp}(z, b + 1)\bigr).
+  \end{align*}
+\end{enumerate}
+\end{proof}
+
+\section{Motores estructurales derivados del Teorema \#199}
+
+A partir de \texttt{gp\_add} se construye una cadena completa de motores algebraicos que gobiernan tanto la norma entera como las fases modulares de potencias gaussianas arbitrarias.
+
+\begin{proposition}[Motor 1 — Exponenciación iterada, distributividad y conjugación]
+Para todo $z, w \in G(R)$ y $a, b, n \in \mathbb{N}$, definiendo la conjugación $\mathrm{gc}(z_1, z_2) = (z_1, -z_2)$:
+\begin{align*}
+\mathrm{gp}(z, a \cdot b) &= \mathrm{gp}(\mathrm{gp}(z, a), b), \\
+\mathrm{gp}(\mathrm{gm}(z, w), n) &= \mathrm{gm}(\mathrm{gp}(z, n), \mathrm{gp}(w, n)), \\
+\mathrm{gc}(\mathrm{gp}(z, n)) &= \mathrm{gp}(\mathrm{gc}(z), n).
+\end{align*}
+\end{proposition}
+
+\begin{proposition}[Motor 2 — Multiplicatividad de la norma cuadrática]
+Sea $\mathrm{gnorm}(z_1, z_2) = z_1^2 + z_2^2 \in R$. Para todo $z, w \in G(R)$ y todo $n \in \mathbb{N}$:
+\[
+\mathrm{gnorm}(\mathrm{gm}(z, w)) = \mathrm{gnorm}(z)\,\mathrm{gnorm}(w), \qquad \mathrm{gnorm}(\mathrm{gp}(z, n)) = \mathrm{gnorm}(z)^n.
+\]
+\end{proposition}
+
+La identidad $\mathrm{gnorm}(\mathrm{gm}(z, w)) = (z_1 w_1 - z_2 w_2)^2 + (z_1 w_2 + z_2 w_1)^2 = (z_1^2 + z_2^2)(w_1^2 + w_2^2)$ certifica que el cuadrado de la norma de $\pi_5^{4a} = \mathrm{gp}((1, 2), 4a)$ en $\mathbb{Z}$ es exactamente $5^{4a}$ para todo $a \in \mathbb{N}$.
+
+\begin{proposition}[Motor 3 — Puente de reducción periódica modular]
+Sea $z \in G(R)$ y sea $T \in \mathbb{N}$ tal que $\mathrm{gp}(z, T) = (1, 0)$. Entonces, para todo $n \in \mathbb{N}$:
+\[
+\mathrm{gp}(z, T \cdot n) = (1, 0) \qquad \text{y} \qquad \mathrm{gp}(z, n) = \mathrm{gp}(z, n \bmod T).
+\]
+\end{proposition}
+
+\begin{proof}
+Por inducción sobre $k$ usando \texttt{gp\_add}, $\mathrm{gp}(z, T(k + 1)) = \mathrm{gm}(\mathrm{gp}(z, T k), \mathrm{gp}(z, T)) = \mathrm{gm}((1, 0), (1, 0)) = (1, 0)$. Al aplicar la división euclidiana $n = (n \bmod T) + T \cdot (n / T)$ junto con \texttt{gp\_add}, se obtiene:
+\[
+\mathrm{gp}(z, n) = \mathrm{gm}\bigl(\mathrm{gp}(z, n \bmod T),\, \mathrm{gp}(z, T \cdot (n / T))\bigr) = \mathrm{gm}\bigl(\mathrm{gp}(z, n \bmod T),\, (1, 0)\bigr) = \mathrm{gp}(z, n \bmod T).
+\]
+\end{proof}
+
+\subsection*{Aplicación exacta a la familia triprima $L = 5^a \cdot 17 \cdot 661$}
+
+En el estudio de $L = 5^a \cdot 17 \cdot 661$ ($a \ge 1$), el factor gaussiano elemental asociado al primo $5$ es $\pi_5 = (1, 2) \in G(\mathbb{Z})$, cuya cuarta potencia es $\pi_5^4 = (-7, -24)$ de norma $625 = 25^2$. Al proyectar sobre $R = \mathbb{Z}/7\mathbb{Z}$ y $R = \mathbb{Z}/191\mathbb{Z}$ y normalizar dividiendo por el factor real $25$, se obtienen las fases unitarias
+\[
+h_{5,7} = (0, 1) \in G(\mathbb{Z}/7\mathbb{Z}), \qquad h_{5,191} = (15, 106) \in G(\mathbb{Z}/191\mathbb{Z}),
+\]
+que verifican $\mathrm{gm}(h_{5,7}, (25, 0)) = \mathrm{gp}((1, 2), 4)$ en $G(\mathbb{Z}/7\mathbb{Z})$ y $\mathrm{gm}(h_{5,191}, (25, 0)) = \mathrm{gp}((1, 2), 4)$ en $G(\mathbb{Z}/191\mathbb{Z})$. Además, $h_{5,7}$ tiene semiperíodo $2$ ($\mathrm{gp}(h_{5,7}, 2) = (-1, 0)$) y período $4$ ($\mathrm{gp}(h_{5,7}, 4) = (1, 0)$), mientras que $h_{5,191}$ tiene semiperíodo $8$ ($\mathrm{gp}(h_{5,191}, 8) = (-1, 0)$) y período $16$ ($\mathrm{gp}(h_{5,191}, 16) = (1, 0)$). El Motor~3 reduce así el exponente arbitrario $a \in \mathbb{N}$ a solo $2$ fases con signo módulo $7$ y $8$ fases con signo módulo $191$:
+\[
+\mathrm{gp}(h_{5,7}, a) \in \{\pm \mathrm{gp}(h_{5,7}, a \bmod 2)\}, \qquad \mathrm{gp}(h_{5,191}, a) \in \{\pm \mathrm{gp}(h_{5,191}, a \bmod 8)\}.
+\]
+
+\section{Necesidad de la hipótesis de conmutatividad y testigos exactos}
+
+\subsection*{Motor 4 — Contraejemplo matricial en $M_2(\mathbb{Z})$}
+
+La hipótesis de que $R$ sea un anillo \emph{conmutativo} (\texttt{[CommRing R]}) es esencial para la validez simultánea de la estructura conmutativa de $G(R)$ y la distributividad $\mathrm{gp}(\mathrm{gm}(z, w), n) = \mathrm{gm}(\mathrm{gp}(z, n), \mathrm{gp}(w, n))$. En efecto, en el anillo no conmutativo $M_2(\mathbb{Z})$, las matrices
+\[
+X = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}, \qquad Y = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}
+\]
+satisfacen $X Y = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix} \ne \begin{pmatrix} 1 & 1 \\ 1 & 2 \end{pmatrix} = Y X$ y, al elevar al cuadrado:
+\[
+(X Y)^2 = \begin{pmatrix} 5 & 3 \\ 3 & 2 \end{pmatrix} \ne \begin{pmatrix} 5 & 2 \\ 2 & 1 \end{pmatrix} = X^2 Y^2.
+\]
+Este contraejemplo está formalizado directamente sobre \texttt{Matrix (Fin 2) (Fin 2) $\mathbb{Z}$} en el módulo verificado de Lean~4 (\texttt{necesidad\_conmutatividad\_matricial}), probando que la conmutatividad de $R$ no es redundante.
+
+\subsection*{Motor 5 — Tablas exactas verificadas en SymPy y Lean 4}
+
+La Tabla~\ref{tab:pi5} recoge las potencias exactas $\mathrm{gp}((1, 2), n)$ y sus normas $5^n$ para $0 \le n \le 8$, verificando \texttt{gp\_add} en pares no triviales como $(2, 3)$, $(3, 4)$, $(4, 4)$ y $(2, 6)$.
+
+\begin{table}[ht]
+\centering
+\caption{Potencias gaussianas exactas de $\pi_5 = (1, 2) \in G(\mathbb{Z})$ y normas $\mathrm{gnorm}(\mathrm{gp}(\pi_5, n)) = 5^n$.}
+\label{tab:pi5}
+\small
+\begin{tabular}{r r r r l}
+\hline
+$n$ & $\mathrm{Re}(\pi_5^n)$ & $\mathrm{Im}(\pi_5^n)$ & $\mathrm{gnorm}(\pi_5^n)$ & Factorización \\
+\hline
+0 & $1$ & $0$ & $1$ & $5^0$ \\
+1 & $1$ & $2$ & $5$ & $5^1$ \\
+2 & $-3$ & $4$ & $25$ & $5^2$ \\
+3 & $-11$ & $-2$ & $125$ & $5^3$ \\
+4 & $-7$ & $-24$ & $625$ & $5^4$ \\
+5 & $41$ & $-38$ & $3\,125$ & $5^5$ \\
+6 & $117$ & $44$ & $15\,625$ & $5^6$ \\
+7 & $29$ & $278$ & $78\,125$ & $5^7$ \\
+8 & $-527$ & $336$ & $390\,625$ & $5^8$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+Ambos módulos del paquete fueron compilados en serie bajo Lean~4.36.0 + Mathlib (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}), obteniendo \texttt{EXIT\_CODE = 0}, \texttt{0} errores, \texttt{0} advertencias, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide} y \texttt{LEAN\_ACTIVOS: 0}. La Tabla~\ref{tab:lean} resume todas las declaraciones certificadas y los axiomas reportados por \texttt{\#print axioms}.
+
+\begin{table}[ht]
+\centering
+\caption{Correspondencia formal en Lean~4.36.0 + Mathlib para el Teorema~\#199 de MILO.}
+\label{tab:lean}
+\footnotesize
+\begin{tabular}{p{0.39\linewidth} p{0.34\linewidth} p{0.21\linewidth}}
+\hline
+\textbf{Declaración Lean 4} & \textbf{Contenido matemático} & \textbf{Axiomas (\texttt{\#print axioms})} \\
+\hline
+\texttt{MILO.Teorema199.gp\_add} & Extracto puro del Teorema~\#199 & \texttt{[propext, Quot.sound]} \\
+\texttt{gp\_mul} & $\mathrm{gp}(z, ab) = \mathrm{gp}(\mathrm{gp}(z, a), b)$ & \texttt{[propext, Quot.sound]} \\
+\texttt{gp\_gm\_distrib} & $\mathrm{gp}(\mathrm{gm}(z,w), n) = \mathrm{gm}(\mathrm{gp}(z,n), \mathrm{gp}(w,n))$ & \texttt{[propext, Quot.sound]} \\
+\texttt{gc\_gp} & $\mathrm{gc}(\mathrm{gp}(z, n)) = \mathrm{gp}(\mathrm{gc}(z), n)$ & \texttt{[propext]} \\
+\texttt{gnorm\_gp} & $\mathrm{gnorm}(\mathrm{gp}(z, n)) = \mathrm{gnorm}(z)^n$ & \texttt{[propext, Quot.sound]} \\
+\texttt{gp\_mod\_period} & Reducción periódica $\mathrm{gp}(z, n) = \mathrm{gp}(z, n \bmod T)$ & \texttt{[propext, Quot.sound]} \\
+\texttt{normalizacion\_y\_periodos\_5\_17\_661} & Fases $h_{5,7}$ (período $4$) y $h_{5,191}$ (período $16$) & \texttt{[propext, Quot.sound]} \\
+\texttt{reduccion\_periodica\_fases\_5} & Reducción módulo $4$ y módulo $16$ para todo $a \in \mathbb{N}$ & \texttt{[propext, Quot.sound]} \\
+\texttt{reduccion\_signo\_fases\_5} & Reducción con signo módulo $2$ y módulo $8$ & \texttt{[propext, Quot.sound]} \\
+\texttt{necesidad\_conmutatividad\_matricial} & Contraejemplo en $M_2(\mathbb{Z})$: $(XY)^2 \ne X^2 Y^2$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{testigos\_aritmeticos\_pi5} & Testigos exactos de $\pi_5^4, \pi_5^5, \pi_5^8$ y normas & \texttt{[propext]} \\
+\texttt{teorema\_199\_maestro} & Integración unificada de todos los motores & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{milo-codigo01}
+G.~A.~Rojas Avilés, \emph{Módulo formal \texttt{FORMAL\_N3/Codigo01\_MILO661\_Bloque1\_Mod7\_Normas\_Barrera.lean} (líneas 30--120)}, Repositorio MILO, Honda, Tolima, Colombia, 2026.
+
+\bibitem{milo-indice}
+G.~A.~Rojas Avilés, \emph{Índice Maestro Inmutable de Teoremas de MILO (\texttt{INDICE\_TEOREMAS\_MILO.md}, Teorema~\#199)}, MILO, Honda, Tolima, Colombia, 2026.
+
+\bibitem{milo-cuaderno}
+G.~A.~Rojas Avilés, \emph{Cuaderno Acumulativo de Investigación MILO y Cuaderno de Teoremas MILO}, ediciones fechadas en \texttt{PDF/}, Honda, Tolima, Colombia, 2026.
+
+\bibitem{milo-demo199}
+G.~A.~Rojas Avilés, \emph{Demostración Completa del Teorema~\#199 de MILO (\texttt{Demostracion\_Completa\_Teorema\_199.pdf})}, documento adjunto en este paquete, Honda, Tolima, Colombia, 2026.
+\end{thebibliography}
+
+\end{document}

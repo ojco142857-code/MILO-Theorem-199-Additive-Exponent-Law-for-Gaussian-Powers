@@ -1,0 +1,26 @@
+﻿=== VERIFICACION SERIAL LEAN 4.36.0 + MATHLIB — TEOREMA #199 DE MILO (gp_add) ===
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+
+--- [1/2] Compilacion de Teorema199LeyAditivaGaussiana.lean ---
+'MILO.Teorema199.gm_assoc' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema199.gp_add' depends on axioms: [propext, Quot.sound]
+EXIT_CODE_1=0
+
+--- [2/2] Compilacion de Teorema199LeyAditivaGaussianaVerificado.lean ---
+'MILO.Teorema199Verificado.gp_add' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema199Verificado.gp_mul' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema199Verificado.gp_gm_distrib' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema199Verificado.gc_gp' depends on axioms: [propext]
+'MILO.Teorema199Verificado.gnorm_gp' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema199Verificado.gp_mod_period' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema199Verificado.normalizacion_y_periodos_5_17_661' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema199Verificado.reduccion_periodica_fases_5' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema199Verificado.reduccion_signo_fases_5' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema199Verificado.necesidad_conmutatividad_matricial' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema199Verificado.testigos_aritmeticos_pi5' depends on axioms: [propext]
+'MILO.Teorema199Verificado.teorema_199_maestro' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_2=0
+
+LEAN_ACTIVOS: 0

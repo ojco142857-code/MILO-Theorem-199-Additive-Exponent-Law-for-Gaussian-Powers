@@ -1,0 +1,40 @@
+VERIFICACION FINAL LEAN 4.36.0 + MATHLIB
+Teorema #199 de MILO (gp_add — Ley Aditiva de Exponentes en Potencias Gaussianas Genéricas)
+Fecha local (Honda, Tolima): 2026-12-18
+
+1. Toolchain y entorno:
+   - Lean: leanprover/lean4:v4.36.0 (x86_64-w64-windows-gnu)
+   - Mathlib: v4.36.0 (rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+   - Paquete Lake / Manifiesto: Teorema199LeyAditivaGaussiana
+   - Ejecucion en serie: LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0
+
+2. Resultados de compilacion:
+   - Teorema199LeyAditivaGaussiana.lean            -> EXIT_CODE=0 (0 errores, 0 advertencias, 0 sorry, 0 sorryAx)
+   - Teorema199LeyAditivaGaussianaVerificado.lean  -> EXIT_CODE=0 (0 errores, 0 advertencias, 0 sorry, 0 sorryAx)
+   - Sin uso de native_decide en ningun modulo.
+
+3. Auditoria de axiomas (#print axioms):
+   - MILO.Teorema199.gm_assoc                                  : [propext, Quot.sound]
+   - MILO.Teorema199.gp_add                                    : [propext, Quot.sound]
+   - MILO.Teorema199Verificado.gp_add                          : [propext, Quot.sound]
+   - MILO.Teorema199Verificado.gp_mul                          : [propext, Quot.sound]
+   - MILO.Teorema199Verificado.gp_gm_distrib                   : [propext, Quot.sound]
+   - MILO.Teorema199Verificado.gc_gp                           : [propext]
+   - MILO.Teorema199Verificado.gnorm_gp                        : [propext, Quot.sound]
+   - MILO.Teorema199Verificado.gp_mod_period                   : [propext, Quot.sound]
+   - MILO.Teorema199Verificado.normalizacion_y_periodos_5_17_661: [propext, Quot.sound]
+   - MILO.Teorema199Verificado.reduccion_periodica_fases_5     : [propext, Quot.sound]
+   - MILO.Teorema199Verificado.reduccion_signo_fases_5         : [propext, Quot.sound]
+   - MILO.Teorema199Verificado.necesidad_conmutatividad_matricial: [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema199Verificado.testigos_aritmeticos_pi5        : [propext]
+   - MILO.Teorema199Verificado.teorema_199_maestro             : [propext, Classical.choice, Quot.sound]
+
+4. Verificacion independiente en SymPy (aritmetica exacta):
+   - PRUEBAS/verificar_teorema_199_sympy.py -> TEOREMA_199_SYMPY_OK
+   - Comprobadas identidades simbolicas, tabla gp((1,2), n) para 0 <= n <= 8, orbitas completas
+     en G(Z/7Z) (periodo 4) y G(Z/191Z) (periodo 16), y contraejemplo matricial en M_2(Z).
+
+5. Alcance honesto:
+   - Queda certificada incondicionalmente la ley aditiva gp_add y sus cinco motores estructurales.
+   - Permanecen abiertos el cierre global de N3, el problema 8/9 positivo, un segundo 7/9 distinto
+     de AB1 y el problema general 9/9 estrictamente positivo (omega(E) >= 4).
